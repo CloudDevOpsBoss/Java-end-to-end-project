@@ -9,6 +9,8 @@ resources:
 - repo: self
 
 variables:
+  dockerRegistryServiceConnection: 'my-acr-service-connection'
+  imageRepository: 'myapp'
   tag: '$(Build.BuildId)'
 
 stages:
@@ -27,4 +29,13 @@ stages:
         dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
         tags: |
           $(tag)
-          
+    - task: Docker@2
+      displayName: Build and Push Docker Image
+      inputs:
+       command: buildAndPush
+       containerRegistry: '$(dockerRegistryServiceConnection)'
+       repository: '$(imageRepository)'
+       dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
+       tags: |
+         $(tag)
+         latest    
