@@ -10,7 +10,7 @@ resources:
 
 variables:
   dockerRegistryServiceConnection: 'my-acr-service-connection'
-  imageRepository: 'myapp'
+  imageRepository: 'aksacrdemo9768'
   tag: '$(Build.BuildId)'
 
 stages:
