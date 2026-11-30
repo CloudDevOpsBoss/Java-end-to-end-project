@@ -39,3 +39,28 @@ stages:
        tags: |
          $(tag)
          latest
+# ==================================
+# STAGE 2: DEPLOY TO AKS
+# ==================================
+   -stage: Deploy
+    displayName: Deploy to AKS
+    dependsOn: Build
+    jobs:
+    - deployment: Deploy
+      displayName: Deploy
+      environment: 'aks-dev'
+      pool:
+        vmImage: ubuntu-latest
+      strategy:
+        runOnce:
+          deploy:
+            steps:
+            - task: KubernetesManifest@0
+              inputs:
+                action: 'deploy'
+                kubernetesServiceConnection: 'aks-dev-connection'
+                namespace: 'default'
+                manifests: |
+                  $(Build.SourcesDirectory)/k8s/deployment.yaml
+                containers: |
+                  aksacrdemo9768.azurecr.io/java-demo:$(tag)
