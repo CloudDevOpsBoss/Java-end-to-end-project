@@ -42,8 +42,8 @@ stages:
 # ==================================
 # STAGE 2: DEPLOY TO AKS
 # ==================================
-- stage: Deploy
-  displayName: Deploy to AKS
+- stage: Deploy_DEV 
+  displayName: Deploy to AKS DEV
   dependsOn: Build
   jobs:
     - deployment: Deploy
@@ -60,6 +60,58 @@ stages:
                 action: 'deploy'
                 connectionType: azureResourceManager
                 azureSubscriptionConnection: 'aks-dev-connection'
+                azureResourceGroup: 'aks-cluster'
+                kubernetesCluster: 'aks-cluster'    
+                namespace: 'default'
+                manifests: |
+                  $(Build.SourcesDirectory)/k8s/deployment.yaml
+                containers: |
+                  aksacrdemo9768.azurecr.io/java-demo:$(tag)
+- stage: Deploy_QA
+  displayName: Deploy to AKS QA
+  dependsOn: Deploy_DEV
+
+  jobs:
+    - deployment: Deploy
+      displayName: Deploy
+      environment: 'aks-qa'
+      pool:
+        vmImage: ubuntu-latest
+      strategy:
+        runOnce:
+          deploy:
+            steps:
+            - task: KubernetesManifest@0
+              inputs:
+                action: 'deploy'
+                connectionType: azureResourceManager
+                azureSubscriptionConnection: 'aks-prod-connection'
+                azureResourceGroup: 'aks-cluster'
+                kubernetesCluster: 'aks-cluster'    
+                namespace: 'default'
+                manifests: |
+                  $(Build.SourcesDirectory)/k8s/deployment.yaml
+                containers: |
+                  aksacrdemo9768.azurecr.io/java-demo:$(tag)
+- stage: Deploy_PROD
+  displayName: Deploy to AKS PROD
+  dependsOn: Deploy_QA
+
+  jobs:
+    - deployment: Deploy
+      displayName: Deploy
+      environment: 'aks-prod'
+      pool:
+        vmImage: ubuntu-latest
+      strategy:
+        runOnce:
+          deploy:
+            steps:
+            - task: KubernetesManifest@0
+              inputs:
+                action: 'deploy'
+                connectionType: azureResourceManager
+                azureSubscriptionConnection: 'aks-prod-connection'
                 azureResourceGroup: 'aks-cluster'
                 kubernetesCluster: 'aks-cluster'    
                 namespace: 'default'
