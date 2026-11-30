@@ -55,6 +55,16 @@ stages:
         runOnce:
           deploy:
             steps:
+
+            - checkout: self
+                 # Verify manifest files
+            - script: |
+               echo "Repository location:"
+               pwd
+               echo "Checking Kubernetes manifests:"
+               ls -la $(Build.SourcesDirectory)/k8s
+               test -f $(Build.SourcesDirectory)/k8s/deployment.yaml
+              displayName: Verify Kubernetes Manifest
             - task: KubernetesManifest@1
               inputs:
                 action: 'deploy'
@@ -63,7 +73,7 @@ stages:
                 azureResourceGroup: 'aks-cluster'
                 kubernetesCluster: 'aks-cluster'    
                 namespace: 'default'
-                manifests: |
+                manifests: |  
                   $(Build.SourcesDirectory)/k8s/deployment.yaml
                 containers: |
                   aksacrdemo9768.azurecr.io/java-demo:$(tag)
