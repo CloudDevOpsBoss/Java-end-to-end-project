@@ -58,7 +58,10 @@ stages:
             - task: KubernetesManifest@0
               inputs:
                 action: 'deploy'
-                kubernetesServiceConnection: 'aks-dev-connection'
+                connectionType: azureResourceManager
+                azureSubscriptionConnection: 'aks-dev-connection'
+                azureResourceGroup: 'aks-cluster'
+                kubernetesCluster: 'aks-cluster'    
                 namespace: 'default'
                 manifests: |
                   $(Build.SourcesDirectory)/k8s/deployment.yaml
