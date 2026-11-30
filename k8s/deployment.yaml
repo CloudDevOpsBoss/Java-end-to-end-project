@@ -15,7 +15,7 @@ spec:
       containers:
         - name: java-container
           # Replace with your ACR login server and image tag.
-          image: YOUR_ACR_NAME.azurecr.io/java-demo:v1
+          image: aksacrdemo9768.azurecr.io/java-demo:v1
           ports:
             - containerPort: 8080
           readinessProbe:
