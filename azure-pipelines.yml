@@ -38,4 +38,4 @@ stages:
        dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
        tags: |
          $(tag)
-         latest    
+         latest
